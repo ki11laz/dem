@@ -1,0 +1,59 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<div class="form-page">
+    <div class="form-box">
+        <h2>Создание аккаунта</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Логин</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="error">{{ form.username.errors.0 }}</div>
+                {% endif %}
+                <small class="card-meta">Латиница и цифры, от 6 символов</small>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <div class="error">{{ form.password1.errors.0 }}</div>
+                {% endif %}
+                <small class="card-meta">Не менее 8 символов</small>
+            </div>
+            <div class="form-group">
+                <label>Повтор пароля</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <div class="error">{{ form.password2.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label>ФИО</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}
+                    <div class="error">{{ form.full_name.errors.0 }}</div>
+                {% endif %}
+                <small class="card-meta">Кириллица и пробелы</small>
+            </div>
+            <div class="form-group">
+                <label>Телефон</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                    <div class="error">{{ form.phone.errors.0 }}</div>
+                {% endif %}
+                <small class="card-meta">Формат: 8(XXX)XXX-XX-XX</small>
+            </div>
+            <div class="form-group">
+                <label>Электронная почта</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="error">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <p class="form-footer">Есть аккаунт? <a href="{% url 'signin' %}">Войти</a></p>
+    </div>
+</div>
+{% endblock %}

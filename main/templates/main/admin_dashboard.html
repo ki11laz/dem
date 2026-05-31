@@ -1,0 +1,32 @@
+{% extends 'main/base.html' %}
+{% block content %}
+<h1 class="page-title">Управление заявками</h1>
+
+{% if requests %}
+<div class="admin-list">
+    {% for req in requests %}
+    <div class="admin-row">
+        <div class="admin-info">
+            <p class="admin-id">Заявка №{{ req.id }}</p>
+            <p><strong>Клиент:</strong> {{ req.user.username }} — {{ req.user.full_name }}</p>
+            <p><strong>Курс:</strong> {{ req.course }}</p>
+            <p><strong>Дата:</strong> {{ req.date|date:"d.m.Y" }} &nbsp;|&nbsp; <strong>Оплата:</strong> {{ req.get_payment_display }}</p>
+        </div>
+        <div class="admin-actions">
+            <form method="post" action="{% url 'admin_update' req.id %}">
+                {% csrf_token %}
+                <select name="status">
+                    <option value="Новая" {% if req.status == 'Новая' %}selected{% endif %}>Новая</option>
+                    <option value="В обработке" {% if req.status == 'В обработке' %}selected{% endif %}>В обработке</option>
+                    <option value="Завершена" {% if req.status == 'Завершена' %}selected{% endif %}>Завершена</option>
+                </select>
+                <button type="submit">Сохранить</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-note">Заявок от пользователей пока не поступало</p>
+{% endif %}
+{% endblock %}
