@@ -3,33 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Корочки.есть</title>
+    <title>Пассажирам.РФ</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <a href="/" class="logo-link">
-                <img src="{% static 'images/logo.jpg' %}" alt="EduPortal" class="logo-img">
-                <span class="logo-text">Корочки.есть</span>
+            <a href="{% if request.session.is_admin %}{% url 'admin_dashboard' %}{% else %}/{% endif %}" class="logo-link">
+                <img src="{% static 'images/logo2.svg' %}" alt="" class="logo-img">
+                <span class="logo-text">Пассажирам.РФ</span>
             </a>
             <nav class="nav-center">
-                {% if user.is_authenticated %}
-                    {% if user.username == 'Admin' %}
-                        <a href="{% url 'admin_dashboard' %}">Управление</a>
-                    {% else %}
-                        <a href="{% url 'dashboard' %}">Главная</a>
-                        <a href="{% url 'create_request' %}">Подать заявку</a>
-                    {% endif %}
+                {% if request.session.is_admin %}
+                    <a href="{% url 'admin_dashboard' %}">Заявки</a>
+                {% elif user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Кабинет</a>
+                    <a href="{% url 'create_request' %}">Запись на курс</a>
                 {% else %}
                     <a href="{% url 'signin' %}">Вход</a>
                     <a href="{% url 'signup' %}">Регистрация</a>
                 {% endif %}
             </nav>
             <div class="nav-user">
-                {% if user.is_authenticated %}
-                    <span class="user-badge">{{ user.username }}</span>
+                {% if user.is_authenticated or request.session.is_admin %}
                     <a href="{% url 'signout' %}" class="btn-outline">Выйти</a>
                 {% endif %}
             </div>
@@ -48,9 +45,7 @@
     </main>
 
     <footer class="site-footer">
-        <p>Образовательный портал EduPortal</p>
+        <p>Портал обучения водителей пассажирских перевозок</p>
     </footer>
-
-    <script src="{% static 'js/slider.js' %}"></script>
 </body>
 </html>

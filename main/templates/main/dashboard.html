@@ -1,58 +1,37 @@
 {% extends 'main/base.html' %}
 {% block content %}
-{% load static %}
-
-<div class="hero-slider">
-    <div class="slider">
-        <div class="slide active">
-            <img src="{% static 'images/slider1.jpg' %}" alt="Обучение программированию">
-        </div>
-        <div class="slide">
-            <img src="{% static 'images/slider2.jpg' %}" alt="Курсы веб-дизайна">
-        </div>
-        <div class="slide">
-            <img src="{% static 'images/slider3.jpg' %}" alt="Работа с базами данных">
-        </div>
-        <div class="slide">
-            <img src="{% static 'images/slider4.jpg' %}" alt="Fullstack-разработка">
-        </div>
-    </div>
-    <button class="slider-btn prev" onclick="prevSlide()">&#9664;</button>
-    <button class="slider-btn next" onclick="nextSlide()">&#9654;</button>
-</div>
-
 <h1 class="page-title">Личный кабинет</h1>
 
 {% if requests %}
 <div class="card-grid">
     {% for req in requests %}
     <div class="card">
-        <div class="card-title">{{ req.course }}</div>
+        <div class="card-title">{{ req.get_transport_display }}</div>
         <p class="card-meta"><strong>Старт:</strong> {{ req.date|date:"d.m.Y" }}</p>
         <p class="card-meta"><strong>Оплата:</strong> {{ req.get_payment_display }}</p>
-        <p class="card-meta"><strong>Статус:</strong>
-            <span class="status-badge {% if req.status == 'Новая' %}status-Новая{% elif req.status == 'В обработке' %}status-В-обработке{% else %}status-Завершена{% endif %}">{{ req.status }}</span>
-        </p>
+        <p class="card-meta"><strong>Статус:</strong> {{ req.status }}</p>
         <div class="feedback-form">
             <form method="post" action="{% url 'create_feedback' req.id %}">
                 {% csrf_token %}
-                <textarea name="message" placeholder="Поделитесь впечатлениями об обучении..." required></textarea>
-                <button type="submit">Написать отзыв</button>
+                <textarea name="message" placeholder="Отзыв об обучении" required></textarea>
+                <div class="btn-center">
+                    <button type="submit">Отправить отзыв</button>
+                </div>
             </form>
         </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<p class="empty-note">Заявок пока нет. <a href="{% url 'create_request' %}">Оформить первую заявку</a></p>
+<p class="empty-note">Заявок нет. <a href="{% url 'create_request' %}">Оформить заявку</a></p>
 {% endif %}
 
 {% if feedbacks %}
-<h2 class="section-title">Ваши отзывы</h2>
+<h2 class="section-title">Мои отзывы</h2>
 <div class="feedback-list">
     {% for fb in feedbacks %}
     <div class="feedback-item">
-        <p><strong>{{ fb.request.course }}</strong></p>
+        <p><strong>{{ fb.request.get_transport_display }}</strong></p>
         <p>{{ fb.message }}</p>
         <span class="feedback-date">{{ fb.created|date:"d.m.Y" }}</span>
     </div>

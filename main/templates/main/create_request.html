@@ -6,18 +6,20 @@
         <form method="post">
             {% csrf_token %}
             <div class="form-group">
-                <label>Название курса</label>
-                {{ form.course }}
-            </div>
-            <div class="form-group">
-                <label>Дата начала</label>
+                <label>Дата начала обучения</label>
                 {{ form.date }}
             </div>
             <div class="form-group">
-                <label>Вариант оплаты</label>
+                <label>Вид транспорта</label>
+                {{ form.transport }}
+            </div>
+            <div class="form-group">
+                <label>Способ оплаты</label>
                 {{ form.payment }}
             </div>
-            <button type="submit">Отправить заявку</button>
+            <div class="btn-center">
+                <button type="submit">Отправить заявку</button>
+            </div>
         </form>
     </div>
 </div>

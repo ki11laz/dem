@@ -22,14 +22,19 @@ class SignUpView(View):
 
 class SignInView(View):
     def get(self, request):
+        if request.session.get('is_admin'):
+            return redirect('admin_dashboard')
         return render(request, 'main/signin.html')
 
     def post(self, request):
-        user = authenticate(request, username=request.POST['username'], password=request.POST['password'])
+        username = request.POST.get('username', '')
+        password = request.POST.get('password', '')
+        if username == 'Admin26' and password == 'Demo20':
+            request.session['is_admin'] = True
+            return redirect('admin_dashboard')
+        user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            if user.username == 'Admin':
-                return redirect('admin_dashboard')
             return redirect('dashboard')
         messages.error(request, 'Неверный логин или пароль')
         return render(request, 'main/signin.html')
@@ -37,11 +42,17 @@ class SignInView(View):
 
 class SignOutView(View):
     def get(self, request):
+        request.session.pop('is_admin', None)
         logout(request)
         return redirect('signin')
 
 
 class DashboardView(LoginRequiredMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        if request.session.get('is_admin'):
+            return redirect('admin_dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request):
         requests = Request.objects.filter(user=request.user)
         feedbacks = Feedback.objects.filter(user=request.user)
@@ -52,9 +63,13 @@ class DashboardView(LoginRequiredMixin, View):
 
 
 class CreateRequestView(LoginRequiredMixin, View):
+    def dispatch(self, request, *args, **kwargs):
+        if request.session.get('is_admin'):
+            return redirect('admin_dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request):
-        form = RequestForm()
-        return render(request, 'main/create_request.html', {'form': form})
+        return render(request, 'main/create_request.html', {'form': RequestForm()})
 
     def post(self, request):
         form = RequestForm(request.POST)
@@ -62,7 +77,7 @@ class CreateRequestView(LoginRequiredMixin, View):
             req = form.save(commit=False)
             req.user = request.user
             req.save()
-            messages.success(request, 'Заявка отправлена!')
+            messages.success(request, 'Заявка отправлена')
             return redirect('dashboard')
         return render(request, 'main/create_request.html', {'form': form})
 
@@ -76,15 +91,14 @@ class CreateFeedbackView(LoginRequiredMixin, View):
             feedback.user = request.user
             feedback.request = req
             feedback.save()
-            messages.success(request, 'Спасибо за отзыв!')
+            messages.success(request, 'Отзыв добавлен')
         return redirect('dashboard')
 
 
-class AdminDashboardView(LoginRequiredMixin, View):
+class AdminDashboardView(View):
     def dispatch(self, request, *args, **kwargs):
-        if request.user.username != 'Admin':
-            messages.error(request, 'Доступ запрещен')
-            return redirect('dashboard')
+        if not request.session.get('is_admin'):
+            return redirect('signin')
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
@@ -95,5 +109,5 @@ class AdminDashboardView(LoginRequiredMixin, View):
         req = get_object_or_404(Request, id=request_id)
         req.status = request.POST['status']
         req.save()
-        messages.success(request, f'Статус заявки #{request_id} изменен на "{req.status}"')
+        messages.success(request, 'Статус обновлен')
         return redirect('admin_dashboard')

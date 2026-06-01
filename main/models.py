@@ -5,15 +5,27 @@ from django.core.validators import RegexValidator
 
 class User(AbstractUser):
     full_name = models.CharField(max_length=255)
+    birth_date = models.DateField()
     phone = models.CharField(max_length=16, validators=[RegexValidator(r'^8\(\d{3}\)\d{3}-\d{2}-\d{2}$')])
+
+    REQUIRED_FIELDS = ['email', 'full_name', 'birth_date', 'phone']
 
 
 class Request(models.Model):
-    STATUS = [('Новая', 'Новая'), ('В обработке', 'В обработке'), ('Завершена', 'Завершена')]
+    STATUS = [
+        ('Новая', 'Новая'),
+        ('Идет обучение', 'Идет обучение'),
+        ('Обучение завершено', 'Обучение завершено'),
+    ]
+    TRANSPORT = [
+        ('автобус', 'Автобус'),
+        ('электробус', 'Электробус'),
+        ('трамвай', 'Трамвай'),
+    ]
     PAYMENT = [('наличные', 'Наличные'), ('карта', 'Карта'), ('онлайн', 'Онлайн')]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    course = models.CharField(max_length=200)
+    transport = models.CharField(max_length=50, choices=TRANSPORT)
     date = models.DateField()
     payment = models.CharField(max_length=50, choices=PAYMENT)
     status = models.CharField(max_length=50, choices=STATUS, default='Новая')
